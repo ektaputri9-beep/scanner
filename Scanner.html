@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamera Absensi</title>
+<style>body{margin:0;padding:16px;font-family:sans-serif;background:#14295e;color:#fff;text-align:center}#reader{max-width:480px;margin:auto;background:#fff}</style>
+</head>
+<body>
+<h2>Arahkan QR ke kamera</h2>
+<div id="reader"></div>
+<p id="info">Biarkan tab aplikasi absensi tetap terbuka.</p>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+let last = '', at = 0;
+const info = document.getElementById('info');
+new Html5Qrcode('reader').start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, text => {
+  if (text === last && Date.now() - at < 5000) return;
+  last = text; at = Date.now();
+  if (!window.opener) { info.textContent = 'Buka halaman ini lewat tombol di aplikasi.'; return; }
+  window.opener.postMessage({ nis: text }, '*');
+  info.textContent = 'Terkirim: ' + text + '. Cek hasilnya di tab aplikasi.';
+}).catch(e => info.textContent = 'Kamera gagal dibuka: ' + e);
+</script>
+</body>
+</html>
